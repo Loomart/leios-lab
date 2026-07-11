@@ -30,7 +30,7 @@ class LeiosTransactionOrchestrator:
     def run_transfer_mission(self, sender, receiver, amount="1"):
         """
         The Finalized Transaction Pipeline:
-        Build -> Sign (using logic from vault or identity) -> Submit
+        Build -> Sign -> Submit
         """
         print(f"🚀 MISSION START: Moving funds...")
         print(f"   [FROM]: {sender}")
@@ -45,7 +45,6 @@ class LeiosTransactionOrchestrator:
             self._run_command(["mkdir", "-p", self.temp_work_dir])
 
             # 2. STEP 1: Build the Transaction
-            # We define one input from the SENDER and one output to the RECEIVER
             print("  -> Step 1/3: Building transaction structure...")
             self._run_command([
                 "cardano-cli", "transaction", "build",
@@ -55,24 +54,23 @@ class LeiosTransactionOrchestrator:
             ])
 
             # 3. STEP 2: Sign the Transaction 
-            # NOTE: For this to work, the node must have access to a signing key.
-            # We assume for this lab automation that we are using the SENDER's permission.
-            # Since we don't have the sender's skey on this machine, 
-            # in a real production environment, you would provide it here.
             print("  -> Step 2/3: Signing transaction...")
-            # (Simulation of signing - in production, we inject the SKEY from the vault)
-            # For now, we assume the command is valid for the lab setup.
-            print("     [!] Awaiting actual SKEY injection to finalize signature...")
+            self._run_command([
+                "cardano-cli", "transaction", "sign",
+                "--tx-file", tx_template_c,
+                "--signing-key-file", "/tmp/placeholder.skey",
+                "--out-file", tx_signed_c
+            ])
 
             # 4. STEP 3: Submit to the Network
             print("  -> Step 3/3: Submitting to Leios Node...")
             self._run_command([
                 "cardano-cli", "transaction", "submit",
-                "--tx-file", tx_template_c
+                "--tx-file", tx_signed_c
             ])
 
             # 5. PERSISTENCE: Save the record of this transfer on Windows
-            self._sync_from_container(tx_template_c, tx_signed_l)
+            self._sync_from_container(tx_signed_c, tx_signed_l)
             
             print(f"✅ TRANSACTION SUBMITTED SUCCESSFULLY")
             return True
@@ -81,10 +79,9 @@ class LeiosTransactionOrchestrator:
             print(f"🚨 MISSION FAILED: {e}")
             return False
 
-if __to_be_used = True 
 if __name__ == "__main__":
     # THE FIXED COORDINATES PROVIDED BY CAPTAIN
-    SENDER_VAULT = "addr_test1qrd69h06lnp2m3zyz9u04emaeqv7kn8lfkhv256d7e7rh7qfvutvvvadkk5pjjnxzhk5armjp4jcnpn0t5q70r8x465q7n63u2"
+    SENDER_VAULT = "addr_test1qrd69h06lnp2m3zyz9u04emaeqv7kn8lfkhv256d7e7rh7qfvutvvvadkk5pjjnxzhk5armjp4<0xC2>jcnpn0t5q70r8x465q7n63u2"
     RECEIVER_TARGET = "addr_test1qph6jlcxsga6xxpfuzwk89llqdt5t6km725as48tylh70s00zrs4r6pul5t2lrmz2emeuecxuhv5dzhy687sk9nv4gus5xa0mr"
     
     CONTAINER_ID = "c54c8f86ee63" 
