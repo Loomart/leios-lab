@@ -1,0 +1,11 @@
+.aider*
+helper.md
+.env
+leios-lab/.env
+
+# Lab identities hold mnemonics and signing keys: never commit them
+**/nodes/identities/
+**/*.mnemonic
+**/*_skey.json
+# Python bytecode
+__pycache__/
